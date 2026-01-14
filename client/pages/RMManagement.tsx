@@ -357,8 +357,8 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select sub-category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {subCategories.map((s) => (
-                      <SelectItem key={s._id} value={s._id || ""}>
+                    {subCategories.filter(s => s._id).map((s) => (
+                      <SelectItem key={s._id} value={s._id!}>
                         {s.name}
                       </SelectItem>
                     ))}
@@ -422,8 +422,8 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select vendor" />
                   </SelectTrigger>
                   <SelectContent>
-                    {vendors.map((v) => (
-                      <SelectItem key={v._id} value={v._id || ""}>
+                    {vendors.filter(v => v._id).map((v) => (
+                      <SelectItem key={v._id} value={v._id!}>
                         {v.name}
                       </SelectItem>
                     ))}
@@ -515,8 +515,8 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">All categories</SelectItem>
-                  {categories.map((c) => (
-                    <SelectItem key={c._id} value={c._id || ""}>
+                  {categories.filter(c => c._id).map((c) => (
+                    <SelectItem key={c._id} value={c._id!}>
                       {c.name}
                     </SelectItem>
                   ))}
@@ -541,8 +541,8 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">All sub-categories</SelectItem>
-                  {subCategories.map((s) => (
-                    <SelectItem key={s._id} value={s._id || ""}>
+                  {subCategories.filter(s => s._id).map((s) => (
+                    <SelectItem key={s._id} value={s._id!}>
                       {s.name}
                     </SelectItem>
                   ))}
@@ -566,8 +566,8 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="">All vendors</SelectItem>
-                  {vendors.map((v) => (
-                    <SelectItem key={v._id} value={v._id || ""}>
+                  {vendors.filter(v => v._id).map((v) => (
+                    <SelectItem key={v._id} value={v._id!}>
                       {v.name}
                     </SelectItem>
                   ))}
