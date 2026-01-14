@@ -160,6 +160,65 @@ export default function RecipePage() {
     }
   };
 
+  const handleAddRawMaterial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedRecipeId) return;
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/recipes/rawmaterial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipeId: selectedRecipeId,
+          rawMaterialId: rmFormData.rawMaterialId,
+          quantity: parseFloat(rmFormData.quantity),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccess("Raw material added successfully!");
+        setRmFormData({ rawMaterialId: "", quantity: "" });
+        setOpenRMDialog(false);
+        await fetchRecipes();
+      } else {
+        setError(data.message || "Operation failed");
+      }
+    } catch (err) {
+      setError("An error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemoveRawMaterial = async (recipeId: string, rmId: string) => {
+    if (!confirm("Are you sure you want to remove this raw material?")) return;
+
+    try {
+      const response = await fetch("/api/recipes/rawmaterial", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipeId, rawMaterialId: rmId }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccess("Raw material removed successfully!");
+        await fetchRecipes();
+      } else {
+        setError(data.message || "Delete failed");
+      }
+    } catch (err) {
+      setError("An error occurred");
+    }
+  };
+
   return (
     <div className="p-4 md:p-6 space-y-6">
       {/* Alerts */}
