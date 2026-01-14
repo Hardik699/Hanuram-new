@@ -88,9 +88,7 @@ export default function SubCategoryPage() {
 
     try {
       const method = editingId ? "PUT" : "POST";
-      const payload = editingId
-        ? { id: editingId, ...formData }
-        : formData;
+      const payload = editingId ? { id: editingId, ...formData } : formData;
 
       const response = await fetch("/api/subcategories", {
         method,
@@ -104,9 +102,14 @@ export default function SubCategoryPage() {
         setSuccess(
           editingId
             ? "Sub-category updated successfully!"
-            : "Sub-category created successfully!"
+            : "Sub-category created successfully!",
         );
-        setFormData({ categoryId: "", categoryName: "", name: "", status: "active" });
+        setFormData({
+          categoryId: "",
+          categoryName: "",
+          name: "",
+          status: "active",
+        });
         setEditingId(null);
         await fetchSubCategories();
       } else {
@@ -154,7 +157,12 @@ export default function SubCategoryPage() {
 
   const handleCancel = () => {
     setEditingId(null);
-    setFormData({ categoryId: "", categoryName: "", name: "", status: "active" });
+    setFormData({
+      categoryId: "",
+      categoryName: "",
+      name: "",
+      status: "active",
+    });
   };
 
   return (
@@ -204,11 +212,13 @@ export default function SubCategoryPage() {
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.filter(c => c._id).map((category) => (
-                      <SelectItem key={category._id} value={category._id!}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
+                    {categories
+                      .filter((c) => c._id)
+                      .map((category) => (
+                        <SelectItem key={category._id} value={category._id!}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -260,7 +270,9 @@ export default function SubCategoryPage() {
             <div className="flex gap-3 pt-4">
               <Button
                 type="submit"
-                disabled={loading || !formData.categoryId || !formData.name.trim()}
+                disabled={
+                  loading || !formData.categoryId || !formData.name.trim()
+                }
                 className="gap-2"
               >
                 <Plus className="w-4 h-4" />
@@ -294,7 +306,8 @@ export default function SubCategoryPage() {
           {subCategories.length === 0 ? (
             <div className="py-8 text-center">
               <p className="text-muted-foreground">
-                No sub-categories created yet. Create your first sub-category above.
+                No sub-categories created yet. Create your first sub-category
+                above.
               </p>
             </div>
           ) : (
@@ -346,9 +359,7 @@ export default function SubCategoryPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() =>
-                              handleDelete(subCategory._id || "")
-                            }
+                            onClick={() => handleDelete(subCategory._id || "")}
                             className="gap-2 text-destructive hover:text-destructive"
                           >
                             <Trash2 className="w-3 h-3" />

@@ -1,11 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Plus,
-  AlertCircle,
-  CheckCircle,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Plus, AlertCircle, CheckCircle, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -313,11 +307,13 @@ export default function RecipePage() {
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.filter(u => u.shortCode && u.shortCode.trim()).map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode!}>
-                        {u.name}
-                      </SelectItem>
-                    ))}
+                    {units
+                      .filter((u) => u.shortCode && u.shortCode.trim())
+                      .map((u) => (
+                        <SelectItem key={u._id} value={u.shortCode!}>
+                          {u.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -344,9 +340,7 @@ export default function RecipePage() {
       <Card>
         <CardHeader>
           <CardTitle>All Recipes</CardTitle>
-          <CardDescription>
-            {recipes.length} recipe(s) created
-          </CardDescription>
+          <CardDescription>{recipes.length} recipe(s) created</CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -378,11 +372,12 @@ export default function RecipePage() {
                       <TableCell className="font-medium">
                         <div>
                           <div>{recipe.name}</div>
-                          {recipe.rawMaterials && recipe.rawMaterials.length > 0 && (
-                            <div className="text-xs text-muted-foreground mt-1">
-                              {recipe.rawMaterials.length} RM(s) added
-                            </div>
-                          )}
+                          {recipe.rawMaterials &&
+                            recipe.rawMaterials.length > 0 && (
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {recipe.rawMaterials.length} RM(s) added
+                              </div>
+                            )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -396,10 +391,15 @@ export default function RecipePage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Dialog open={openRMDialog && selectedRecipeId === recipe._id} onOpenChange={(open) => {
-                            setOpenRMDialog(open);
-                            if (!open) setSelectedRecipeId(null);
-                          }}>
+                          <Dialog
+                            open={
+                              openRMDialog && selectedRecipeId === recipe._id
+                            }
+                            onOpenChange={(open) => {
+                              setOpenRMDialog(open);
+                              if (!open) setSelectedRecipeId(null);
+                            }}
+                          >
                             <Button
                               variant="outline"
                               size="sm"
@@ -415,21 +415,32 @@ export default function RecipePage() {
 
                             <DialogContent>
                               <DialogHeader>
-                                <DialogTitle>Add Raw Material to {recipe.name}</DialogTitle>
+                                <DialogTitle>
+                                  Add Raw Material to {recipe.name}
+                                </DialogTitle>
                                 <DialogDescription>
                                   Select a raw material and specify the quantity
                                 </DialogDescription>
                               </DialogHeader>
 
-                              <form onSubmit={handleAddRawMaterial} className="space-y-4">
+                              <form
+                                onSubmit={handleAddRawMaterial}
+                                className="space-y-4"
+                              >
                                 <div className="space-y-2">
-                                  <Label htmlFor="rm-select" className="font-medium">
+                                  <Label
+                                    htmlFor="rm-select"
+                                    className="font-medium"
+                                  >
                                     Raw Material *
                                   </Label>
                                   <Select
                                     value={rmFormData.rawMaterialId}
                                     onValueChange={(value) =>
-                                      setRmFormData({ ...rmFormData, rawMaterialId: value })
+                                      setRmFormData({
+                                        ...rmFormData,
+                                        rawMaterialId: value,
+                                      })
                                     }
                                     disabled={loading}
                                   >
@@ -437,17 +448,25 @@ export default function RecipePage() {
                                       <SelectValue placeholder="Select raw material" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      {rawMaterials.filter(rm => rm._id).map((rm) => (
-                                        <SelectItem key={rm._id} value={rm._id!}>
-                                          {rm.name} ({rm.code})
-                                        </SelectItem>
-                                      ))}
+                                      {rawMaterials
+                                        .filter((rm) => rm._id)
+                                        .map((rm) => (
+                                          <SelectItem
+                                            key={rm._id}
+                                            value={rm._id!}
+                                          >
+                                            {rm.name} ({rm.code})
+                                          </SelectItem>
+                                        ))}
                                     </SelectContent>
                                   </Select>
                                 </div>
 
                                 <div className="space-y-2">
-                                  <Label htmlFor="rm-quantity" className="font-medium">
+                                  <Label
+                                    htmlFor="rm-quantity"
+                                    className="font-medium"
+                                  >
                                     Quantity *
                                   </Label>
                                   <Input
@@ -456,7 +475,10 @@ export default function RecipePage() {
                                     placeholder="0"
                                     value={rmFormData.quantity}
                                     onChange={(e) =>
-                                      setRmFormData({ ...rmFormData, quantity: e.target.value })
+                                      setRmFormData({
+                                        ...rmFormData,
+                                        quantity: e.target.value,
+                                      })
                                     }
                                     disabled={loading}
                                     className="h-10"
@@ -465,7 +487,11 @@ export default function RecipePage() {
 
                                 <Button
                                   type="submit"
-                                  disabled={loading || !rmFormData.rawMaterialId || !rmFormData.quantity}
+                                  disabled={
+                                    loading ||
+                                    !rmFormData.rawMaterialId ||
+                                    !rmFormData.quantity
+                                  }
                                   className="w-full gap-2"
                                 >
                                   <Plus className="w-4 h-4" />
@@ -496,62 +522,73 @@ export default function RecipePage() {
       </Card>
 
       {/* Recipe Raw Materials */}
-      {recipes.map((recipe) => (
-        recipe.rawMaterials && recipe.rawMaterials.length > 0 && (
-          <Card key={`${recipe._id}-rm`}>
-            <CardHeader>
-              <CardTitle className="text-base">
-                Raw Materials - {recipe.name}
-              </CardTitle>
-              <CardDescription>
-                {recipe.rawMaterials.length} material(s) in this recipe
-              </CardDescription>
-            </CardHeader>
+      {recipes.map(
+        (recipe) =>
+          recipe.rawMaterials &&
+          recipe.rawMaterials.length > 0 && (
+            <Card key={`${recipe._id}-rm`}>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Raw Materials - {recipe.name}
+                </CardTitle>
+                <CardDescription>
+                  {recipe.rawMaterials.length} material(s) in this recipe
+                </CardDescription>
+              </CardHeader>
 
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead>Material Code</TableHead>
-                      <TableHead>Material Name</TableHead>
-                      <TableHead>Quantity</TableHead>
-                      <TableHead>Unit Price</TableHead>
-                      <TableHead>Total Cost</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recipe.rawMaterials.map((rm) => (
-                      <TableRow key={rm._id}>
-                        <TableCell className="font-mono font-semibold text-primary">
-                          {rm.code}
-                        </TableCell>
-                        <TableCell className="font-medium">{rm.name}</TableCell>
-                        <TableCell>{rm.quantity} {rm.unit}</TableCell>
-                        <TableCell>₹{rm.lastAddedPrice.toFixed(2)}</TableCell>
-                        <TableCell className="font-semibold">
-                          ₹{(rm.quantity * rm.lastAddedPrice).toFixed(2)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleRemoveRawMaterial(recipe._id || "", rm._id || "")}
-                            className="gap-2 text-destructive hover:text-destructive"
-                          >
-                            <X className="w-3 h-3" />
-                          </Button>
-                        </TableCell>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead>Material Code</TableHead>
+                        <TableHead>Material Name</TableHead>
+                        <TableHead>Quantity</TableHead>
+                        <TableHead>Unit Price</TableHead>
+                        <TableHead>Total Cost</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        )
-      ))}
+                    </TableHeader>
+                    <TableBody>
+                      {recipe.rawMaterials.map((rm) => (
+                        <TableRow key={rm._id}>
+                          <TableCell className="font-mono font-semibold text-primary">
+                            {rm.code}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {rm.name}
+                          </TableCell>
+                          <TableCell>
+                            {rm.quantity} {rm.unit}
+                          </TableCell>
+                          <TableCell>₹{rm.lastAddedPrice.toFixed(2)}</TableCell>
+                          <TableCell className="font-semibold">
+                            ₹{(rm.quantity * rm.lastAddedPrice).toFixed(2)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                handleRemoveRawMaterial(
+                                  recipe._id || "",
+                                  rm._id || "",
+                                )
+                              }
+                              className="gap-2 text-destructive hover:text-destructive"
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          ),
+      )}
 
       {/* Coming Soon Section */}
       <Card className="border-warning/30 bg-warning/5">
@@ -561,9 +598,7 @@ export default function RecipePage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>
-            The following features will be available soon:
-          </p>
+          <p>The following features will be available soon:</p>
           <ul className="list-disc list-inside space-y-1">
             <li>✅ Add raw materials to recipes</li>
             <li>Configure vendor pricing for recipe RMs</li>

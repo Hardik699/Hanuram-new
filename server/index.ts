@@ -15,12 +15,7 @@ import {
   updateSubCategory,
   deleteSubCategory,
 } from "./routes/subcategory";
-import {
-  createUnit,
-  getUnits,
-  updateUnit,
-  deleteUnit,
-} from "./routes/unit";
+import { createUnit, getUnits, updateUnit, deleteUnit } from "./routes/unit";
 import {
   createVendor,
   getVendors,
@@ -145,7 +140,10 @@ async function main() {
       dbConnected = true;
       console.log("✅ MongoDB connected");
     } catch (error) {
-      console.error("⚠️ MongoDB connection failed, app will connect on first request:", error);
+      console.error(
+        "⚠️ MongoDB connection failed, app will connect on first request:",
+        error,
+      );
       dbConnected = false;
     }
 

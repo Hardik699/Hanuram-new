@@ -108,7 +108,9 @@ export default function RMManagementPage() {
 
   const fetchSubCategories = async (categoryId: string) => {
     try {
-      const response = await fetch(`/api/subcategories?categoryId=${categoryId}`);
+      const response = await fetch(
+        `/api/subcategories?categoryId=${categoryId}`,
+      );
       const data = await response.json();
       if (data.success) {
         setSubCategories(data.data);
@@ -334,11 +336,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.filter(c => c._id).map((c) => (
-                      <SelectItem key={c._id} value={c._id!}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
+                    {categories
+                      .filter((c) => c._id)
+                      .map((c) => (
+                        <SelectItem key={c._id} value={c._id!}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -357,11 +361,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select sub-category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {subCategories.filter(s => s._id).map((s) => (
-                      <SelectItem key={s._id} value={s._id!}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
+                    {subCategories
+                      .filter((s) => s._id)
+                      .map((s) => (
+                        <SelectItem key={s._id} value={s._id!}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -382,11 +388,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select unit" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.filter(u => u.shortCode && u.shortCode.trim()).map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode!}>
-                        {u.name} ({u.shortCode})
-                      </SelectItem>
-                    ))}
+                    {units
+                      .filter((u) => u.shortCode && u.shortCode.trim())
+                      .map((u) => (
+                        <SelectItem key={u._id} value={u.shortCode!}>
+                          {u.name} ({u.shortCode})
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -422,11 +430,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select vendor" />
                   </SelectTrigger>
                   <SelectContent>
-                    {vendors.filter(v => v._id).map((v) => (
-                      <SelectItem key={v._id} value={v._id!}>
-                        {v.name}
-                      </SelectItem>
-                    ))}
+                    {vendors
+                      .filter((v) => v._id)
+                      .map((v) => (
+                        <SelectItem key={v._id} value={v._id!}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -507,7 +517,11 @@ export default function RMManagementPage() {
               <Select
                 value={filters.categoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, categoryId: value === "__all__" ? "" : value, subCategoryId: "" })
+                  setFilters({
+                    ...filters,
+                    categoryId: value === "__all__" ? "" : value,
+                    subCategoryId: "",
+                  })
                 }
               >
                 <SelectTrigger className="h-10">
@@ -515,11 +529,13 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">All categories</SelectItem>
-                  {categories.filter(c => c._id).map((c) => (
-                    <SelectItem key={c._id} value={c._id!}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
+                  {categories
+                    .filter((c) => c._id)
+                    .map((c) => (
+                      <SelectItem key={c._id} value={c._id!}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -532,7 +548,10 @@ export default function RMManagementPage() {
               <Select
                 value={filters.subCategoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, subCategoryId: value === "__all__" ? "" : value })
+                  setFilters({
+                    ...filters,
+                    subCategoryId: value === "__all__" ? "" : value,
+                  })
                 }
                 disabled={!filters.categoryId}
               >
@@ -541,11 +560,13 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">All sub-categories</SelectItem>
-                  {subCategories.filter(s => s._id).map((s) => (
-                    <SelectItem key={s._id} value={s._id!}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
+                  {subCategories
+                    .filter((s) => s._id)
+                    .map((s) => (
+                      <SelectItem key={s._id} value={s._id!}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -558,7 +579,10 @@ export default function RMManagementPage() {
               <Select
                 value={filters.vendorId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, vendorId: value === "__all__" ? "" : value })
+                  setFilters({
+                    ...filters,
+                    vendorId: value === "__all__" ? "" : value,
+                  })
                 }
               >
                 <SelectTrigger className="h-10">
@@ -566,11 +590,13 @@ export default function RMManagementPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">All vendors</SelectItem>
-                  {vendors.filter(v => v._id).map((v) => (
-                    <SelectItem key={v._id} value={v._id!}>
-                      {v.name}
-                    </SelectItem>
-                  ))}
+                  {vendors
+                    .filter((v) => v._id)
+                    .map((v) => (
+                      <SelectItem key={v._id} value={v._id!}>
+                        {v.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -629,11 +655,7 @@ export default function RMManagementPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-2"
-                          >
+                          <Button variant="outline" size="sm" className="gap-2">
                             <Eye className="w-3 h-3" />
                             Logs
                           </Button>
