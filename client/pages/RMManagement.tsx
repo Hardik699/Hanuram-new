@@ -382,8 +382,8 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select unit" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode}>
+                    {units.filter(u => u.shortCode && u.shortCode.trim()).map((u) => (
+                      <SelectItem key={u._id} value={u.shortCode!}>
                         {u.name} ({u.shortCode})
                       </SelectItem>
                     ))}
