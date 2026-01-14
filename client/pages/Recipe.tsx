@@ -233,8 +233,8 @@ export default function RecipePage() {
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode}>
+                    {units.filter(u => u.shortCode && u.shortCode.trim()).map((u) => (
+                      <SelectItem key={u._id} value={u.shortCode!}>
                         {u.name}
                       </SelectItem>
                     ))}
