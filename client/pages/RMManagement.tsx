@@ -505,9 +505,9 @@ export default function RMManagementPage() {
                 Category
               </Label>
               <Select
-                value={filters.categoryId}
+                value={filters.categoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, categoryId: value, subCategoryId: "" })
+                  setFilters({ ...filters, categoryId: value === "__all__" ? "" : value, subCategoryId: "" })
                 }
               >
                 <SelectTrigger className="h-10">
@@ -530,9 +530,9 @@ export default function RMManagementPage() {
                 Sub-Category
               </Label>
               <Select
-                value={filters.subCategoryId}
+                value={filters.subCategoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, subCategoryId: value })
+                  setFilters({ ...filters, subCategoryId: value === "__all__" ? "" : value })
                 }
                 disabled={!filters.categoryId}
               >
@@ -556,9 +556,9 @@ export default function RMManagementPage() {
                 Vendor
               </Label>
               <Select
-                value={filters.vendorId}
+                value={filters.vendorId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, vendorId: value })
+                  setFilters({ ...filters, vendorId: value === "__all__" ? "" : value })
                 }
               >
                 <SelectTrigger className="h-10">
