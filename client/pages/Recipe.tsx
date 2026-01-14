@@ -376,7 +376,14 @@ export default function RecipePage() {
                         {recipe.code}
                       </TableCell>
                       <TableCell className="font-medium">
-                        {recipe.name}
+                        <div>
+                          <div>{recipe.name}</div>
+                          {recipe.rawMaterials && recipe.rawMaterials.length > 0 && (
+                            <div className="text-xs text-muted-foreground mt-1">
+                              {recipe.rawMaterials.length} RM(s) added
+                            </div>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         {recipe.batchSize} {recipe.unit}
@@ -388,15 +395,96 @@ export default function RecipePage() {
                         ₹{recipe.pricePerUnit.toFixed(2)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDelete(recipe._id || "")}
-                          className="gap-2 text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          Delete
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Dialog open={openRMDialog && selectedRecipeId === recipe._id} onOpenChange={(open) => {
+                            setOpenRMDialog(open);
+                            if (!open) setSelectedRecipeId(null);
+                          }}>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRecipeId(recipe._id || null);
+                                setOpenRMDialog(true);
+                              }}
+                              className="gap-2"
+                            >
+                              <Plus className="w-3 h-3" />
+                              Add RM
+                            </Button>
+
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>Add Raw Material to {recipe.name}</DialogTitle>
+                                <DialogDescription>
+                                  Select a raw material and specify the quantity
+                                </DialogDescription>
+                              </DialogHeader>
+
+                              <form onSubmit={handleAddRawMaterial} className="space-y-4">
+                                <div className="space-y-2">
+                                  <Label htmlFor="rm-select" className="font-medium">
+                                    Raw Material *
+                                  </Label>
+                                  <Select
+                                    value={rmFormData.rawMaterialId}
+                                    onValueChange={(value) =>
+                                      setRmFormData({ ...rmFormData, rawMaterialId: value })
+                                    }
+                                    disabled={loading}
+                                  >
+                                    <SelectTrigger className="h-10">
+                                      <SelectValue placeholder="Select raw material" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {rawMaterials.filter(rm => rm._id).map((rm) => (
+                                        <SelectItem key={rm._id} value={rm._id!}>
+                                          {rm.name} ({rm.code})
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <div className="space-y-2">
+                                  <Label htmlFor="rm-quantity" className="font-medium">
+                                    Quantity *
+                                  </Label>
+                                  <Input
+                                    id="rm-quantity"
+                                    type="number"
+                                    placeholder="0"
+                                    value={rmFormData.quantity}
+                                    onChange={(e) =>
+                                      setRmFormData({ ...rmFormData, quantity: e.target.value })
+                                    }
+                                    disabled={loading}
+                                    className="h-10"
+                                  />
+                                </div>
+
+                                <Button
+                                  type="submit"
+                                  disabled={loading || !rmFormData.rawMaterialId || !rmFormData.quantity}
+                                  className="w-full gap-2"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                  Add Raw Material
+                                </Button>
+                              </form>
+                            </DialogContent>
+                          </Dialog>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDelete(recipe._id || "")}
+                            className="gap-2 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            Delete
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
