@@ -64,7 +64,7 @@ export default function RecipePage() {
   });
 
   useEffect(() => {
-    Promise.all([fetchRecipes(), fetchUnits()]);
+    Promise.all([fetchRecipes(), fetchUnits(), fetchRawMaterials()]);
   }, []);
 
   const fetchRecipes = async () => {
@@ -85,6 +85,18 @@ export default function RecipePage() {
       const data = await response.json();
       if (data.success) {
         setUnits(data.data);
+      }
+    } catch (err) {
+      console.error("Error:", err);
+    }
+  };
+
+  const fetchRawMaterials = async () => {
+    try {
+      const response = await fetch("/api/rawmaterials");
+      const data = await response.json();
+      if (data.success) {
+        setRawMaterials(data.data);
       }
     } catch (err) {
       console.error("Error:", err);
