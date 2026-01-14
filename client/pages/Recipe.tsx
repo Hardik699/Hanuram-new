@@ -39,20 +39,28 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Unit, Recipe } from "@shared/api";
+import { Unit, Recipe, RawMaterial } from "@shared/api";
 
 export default function RecipePage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
+  const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [openDialog, setOpenDialog] = useState(false);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [openRMDialog, setOpenRMDialog] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
     batchSize: "",
     unit: "",
+  });
+
+  const [rmFormData, setRmFormData] = useState({
+    rawMaterialId: "",
+    quantity: "",
   });
 
   useEffect(() => {
