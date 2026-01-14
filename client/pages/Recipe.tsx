@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Plus,
-  AlertCircle,
-  CheckCircle,
-  Trash2,
-} from "lucide-react";
+import { Plus, AlertCircle, CheckCircle, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,15 +33,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Unit, Recipe } from "@shared/api";
+import { Unit, Recipe, RawMaterial } from "@shared/api";
 
 export default function RecipePage() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
+  const [rawMaterials, setRawMaterials] = useState<RawMaterial[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [openDialog, setOpenDialog] = useState(false);
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [openRMDialog, setOpenRMDialog] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -54,8 +52,13 @@ export default function RecipePage() {
     unit: "",
   });
 
+  const [rmFormData, setRmFormData] = useState({
+    rawMaterialId: "",
+    quantity: "",
+  });
+
   useEffect(() => {
-    Promise.all([fetchRecipes(), fetchUnits()]);
+    Promise.all([fetchRecipes(), fetchUnits(), fetchRawMaterials()]);
   }, []);
 
   const fetchRecipes = async () => {
@@ -76,6 +79,18 @@ export default function RecipePage() {
       const data = await response.json();
       if (data.success) {
         setUnits(data.data);
+      }
+    } catch (err) {
+      console.error("Error:", err);
+    }
+  };
+
+  const fetchRawMaterials = async () => {
+    try {
+      const response = await fetch("/api/rawmaterials");
+      const data = await response.json();
+      if (data.success) {
+        setRawMaterials(data.data);
       }
     } catch (err) {
       console.error("Error:", err);
@@ -130,6 +145,65 @@ export default function RecipePage() {
 
       if (data.success) {
         setSuccess("Recipe deleted successfully!");
+        await fetchRecipes();
+      } else {
+        setError(data.message || "Delete failed");
+      }
+    } catch (err) {
+      setError("An error occurred");
+    }
+  };
+
+  const handleAddRawMaterial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedRecipeId) return;
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/recipes/rawmaterial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipeId: selectedRecipeId,
+          rawMaterialId: rmFormData.rawMaterialId,
+          quantity: parseFloat(rmFormData.quantity),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccess("Raw material added successfully!");
+        setRmFormData({ rawMaterialId: "", quantity: "" });
+        setOpenRMDialog(false);
+        await fetchRecipes();
+      } else {
+        setError(data.message || "Operation failed");
+      }
+    } catch (err) {
+      setError("An error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRemoveRawMaterial = async (recipeId: string, rmId: string) => {
+    if (!confirm("Are you sure you want to remove this raw material?")) return;
+
+    try {
+      const response = await fetch("/api/recipes/rawmaterial", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipeId, rawMaterialId: rmId }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccess("Raw material removed successfully!");
         await fetchRecipes();
       } else {
         setError(data.message || "Delete failed");
@@ -233,11 +307,13 @@ export default function RecipePage() {
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode}>
-                        {u.name}
-                      </SelectItem>
-                    ))}
+                    {units
+                      .filter((u) => u.shortCode && u.shortCode.trim())
+                      .map((u) => (
+                        <SelectItem key={u._id} value={u.shortCode!}>
+                          {u.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -264,9 +340,7 @@ export default function RecipePage() {
       <Card>
         <CardHeader>
           <CardTitle>All Recipes</CardTitle>
-          <CardDescription>
-            {recipes.length} recipe(s) created
-          </CardDescription>
+          <CardDescription>{recipes.length} recipe(s) created</CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -296,7 +370,15 @@ export default function RecipePage() {
                         {recipe.code}
                       </TableCell>
                       <TableCell className="font-medium">
-                        {recipe.name}
+                        <div>
+                          <div>{recipe.name}</div>
+                          {recipe.rawMaterials &&
+                            recipe.rawMaterials.length > 0 && (
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {recipe.rawMaterials.length} RM(s) added
+                              </div>
+                            )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         {recipe.batchSize} {recipe.unit}
@@ -308,15 +390,127 @@ export default function RecipePage() {
                         ₹{recipe.pricePerUnit.toFixed(2)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDelete(recipe._id || "")}
-                          className="gap-2 text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="w-3 h-3" />
-                          Delete
-                        </Button>
+                        <div className="flex justify-end gap-2">
+                          <Dialog
+                            open={
+                              openRMDialog && selectedRecipeId === recipe._id
+                            }
+                            onOpenChange={(open) => {
+                              setOpenRMDialog(open);
+                              if (!open) setSelectedRecipeId(null);
+                            }}
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRecipeId(recipe._id || null);
+                                setOpenRMDialog(true);
+                              }}
+                              className="gap-2"
+                            >
+                              <Plus className="w-3 h-3" />
+                              Add RM
+                            </Button>
+
+                            <DialogContent>
+                              <DialogHeader>
+                                <DialogTitle>
+                                  Add Raw Material to {recipe.name}
+                                </DialogTitle>
+                                <DialogDescription>
+                                  Select a raw material and specify the quantity
+                                </DialogDescription>
+                              </DialogHeader>
+
+                              <form
+                                onSubmit={handleAddRawMaterial}
+                                className="space-y-4"
+                              >
+                                <div className="space-y-2">
+                                  <Label
+                                    htmlFor="rm-select"
+                                    className="font-medium"
+                                  >
+                                    Raw Material *
+                                  </Label>
+                                  <Select
+                                    value={rmFormData.rawMaterialId}
+                                    onValueChange={(value) =>
+                                      setRmFormData({
+                                        ...rmFormData,
+                                        rawMaterialId: value,
+                                      })
+                                    }
+                                    disabled={loading}
+                                  >
+                                    <SelectTrigger className="h-10">
+                                      <SelectValue placeholder="Select raw material" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {rawMaterials
+                                        .filter((rm) => rm._id)
+                                        .map((rm) => (
+                                          <SelectItem
+                                            key={rm._id}
+                                            value={rm._id!}
+                                          >
+                                            {rm.name} ({rm.code})
+                                          </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                <div className="space-y-2">
+                                  <Label
+                                    htmlFor="rm-quantity"
+                                    className="font-medium"
+                                  >
+                                    Quantity *
+                                  </Label>
+                                  <Input
+                                    id="rm-quantity"
+                                    type="number"
+                                    placeholder="0"
+                                    value={rmFormData.quantity}
+                                    onChange={(e) =>
+                                      setRmFormData({
+                                        ...rmFormData,
+                                        quantity: e.target.value,
+                                      })
+                                    }
+                                    disabled={loading}
+                                    className="h-10"
+                                  />
+                                </div>
+
+                                <Button
+                                  type="submit"
+                                  disabled={
+                                    loading ||
+                                    !rmFormData.rawMaterialId ||
+                                    !rmFormData.quantity
+                                  }
+                                  className="w-full gap-2"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                  Add Raw Material
+                                </Button>
+                              </form>
+                            </DialogContent>
+                          </Dialog>
+
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleDelete(recipe._id || "")}
+                            className="gap-2 text-destructive hover:text-destructive"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            Delete
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -327,19 +521,86 @@ export default function RecipePage() {
         </CardContent>
       </Card>
 
+      {/* Recipe Raw Materials */}
+      {recipes.map(
+        (recipe) =>
+          recipe.rawMaterials &&
+          recipe.rawMaterials.length > 0 && (
+            <Card key={`${recipe._id}-rm`}>
+              <CardHeader>
+                <CardTitle className="text-base">
+                  Raw Materials - {recipe.name}
+                </CardTitle>
+                <CardDescription>
+                  {recipe.rawMaterials.length} material(s) in this recipe
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead>Material Code</TableHead>
+                        <TableHead>Material Name</TableHead>
+                        <TableHead>Quantity</TableHead>
+                        <TableHead>Unit Price</TableHead>
+                        <TableHead>Total Cost</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recipe.rawMaterials.map((rm) => (
+                        <TableRow key={rm._id}>
+                          <TableCell className="font-mono font-semibold text-primary">
+                            {rm.code}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {rm.name}
+                          </TableCell>
+                          <TableCell>
+                            {rm.quantity} {rm.unit}
+                          </TableCell>
+                          <TableCell>₹{rm.lastAddedPrice.toFixed(2)}</TableCell>
+                          <TableCell className="font-semibold">
+                            ₹{(rm.quantity * rm.lastAddedPrice).toFixed(2)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                handleRemoveRawMaterial(
+                                  recipe._id || "",
+                                  rm._id || "",
+                                )
+                              }
+                              className="gap-2 text-destructive hover:text-destructive"
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          ),
+      )}
+
       {/* Coming Soon Section */}
       <Card className="border-warning/30 bg-warning/5">
         <CardHeader>
           <CardTitle className="text-warning flex items-center gap-2">
-            ⚠️ Feature Coming Soon
+            ⚠️ Future Features
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
-          <p>
-            The following features will be available soon:
-          </p>
+          <p>The following features will be available soon:</p>
           <ul className="list-disc list-inside space-y-1">
-            <li>Add raw materials to recipes</li>
+            <li>✅ Add raw materials to recipes</li>
             <li>Configure vendor pricing for recipe RMs</li>
             <li>Auto-calculate recipe costs</li>
             <li>View recipe history and compare versions</li>

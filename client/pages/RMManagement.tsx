@@ -108,7 +108,9 @@ export default function RMManagementPage() {
 
   const fetchSubCategories = async (categoryId: string) => {
     try {
-      const response = await fetch(`/api/subcategories?categoryId=${categoryId}`);
+      const response = await fetch(
+        `/api/subcategories?categoryId=${categoryId}`,
+      );
       const data = await response.json();
       if (data.success) {
         setSubCategories(data.data);
@@ -334,11 +336,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c._id} value={c._id || ""}>
-                        {c.name}
-                      </SelectItem>
-                    ))}
+                    {categories
+                      .filter((c) => c._id)
+                      .map((c) => (
+                        <SelectItem key={c._id} value={c._id!}>
+                          {c.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -357,11 +361,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select sub-category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {subCategories.map((s) => (
-                      <SelectItem key={s._id} value={s._id || ""}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
+                    {subCategories
+                      .filter((s) => s._id)
+                      .map((s) => (
+                        <SelectItem key={s._id} value={s._id!}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -382,11 +388,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select unit" />
                   </SelectTrigger>
                   <SelectContent>
-                    {units.map((u) => (
-                      <SelectItem key={u._id} value={u.shortCode}>
-                        {u.name} ({u.shortCode})
-                      </SelectItem>
-                    ))}
+                    {units
+                      .filter((u) => u.shortCode && u.shortCode.trim())
+                      .map((u) => (
+                        <SelectItem key={u._id} value={u.shortCode!}>
+                          {u.name} ({u.shortCode})
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -422,11 +430,13 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select vendor" />
                   </SelectTrigger>
                   <SelectContent>
-                    {vendors.map((v) => (
-                      <SelectItem key={v._id} value={v._id || ""}>
-                        {v.name}
-                      </SelectItem>
-                    ))}
+                    {vendors
+                      .filter((v) => v._id)
+                      .map((v) => (
+                        <SelectItem key={v._id} value={v._id!}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -505,21 +515,27 @@ export default function RMManagementPage() {
                 Category
               </Label>
               <Select
-                value={filters.categoryId}
+                value={filters.categoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, categoryId: value, subCategoryId: "" })
+                  setFilters({
+                    ...filters,
+                    categoryId: value === "__all__" ? "" : value,
+                    subCategoryId: "",
+                  })
                 }
               >
                 <SelectTrigger className="h-10">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All categories</SelectItem>
-                  {categories.map((c) => (
-                    <SelectItem key={c._id} value={c._id || ""}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="__all__">All categories</SelectItem>
+                  {categories
+                    .filter((c) => c._id)
+                    .map((c) => (
+                      <SelectItem key={c._id} value={c._id!}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -530,9 +546,12 @@ export default function RMManagementPage() {
                 Sub-Category
               </Label>
               <Select
-                value={filters.subCategoryId}
+                value={filters.subCategoryId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, subCategoryId: value })
+                  setFilters({
+                    ...filters,
+                    subCategoryId: value === "__all__" ? "" : value,
+                  })
                 }
                 disabled={!filters.categoryId}
               >
@@ -540,12 +559,14 @@ export default function RMManagementPage() {
                   <SelectValue placeholder="All sub-categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All sub-categories</SelectItem>
-                  {subCategories.map((s) => (
-                    <SelectItem key={s._id} value={s._id || ""}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="__all__">All sub-categories</SelectItem>
+                  {subCategories
+                    .filter((s) => s._id)
+                    .map((s) => (
+                      <SelectItem key={s._id} value={s._id!}>
+                        {s.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -556,21 +577,26 @@ export default function RMManagementPage() {
                 Vendor
               </Label>
               <Select
-                value={filters.vendorId}
+                value={filters.vendorId || "__all__"}
                 onValueChange={(value) =>
-                  setFilters({ ...filters, vendorId: value })
+                  setFilters({
+                    ...filters,
+                    vendorId: value === "__all__" ? "" : value,
+                  })
                 }
               >
                 <SelectTrigger className="h-10">
                   <SelectValue placeholder="All vendors" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All vendors</SelectItem>
-                  {vendors.map((v) => (
-                    <SelectItem key={v._id} value={v._id || ""}>
-                      {v.name}
-                    </SelectItem>
-                  ))}
+                  <SelectItem value="__all__">All vendors</SelectItem>
+                  {vendors
+                    .filter((v) => v._id)
+                    .map((v) => (
+                      <SelectItem key={v._id} value={v._id!}>
+                        {v.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -629,11 +655,7 @@ export default function RMManagementPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-2"
-                          >
+                          <Button variant="outline" size="sm" className="gap-2">
                             <Eye className="w-3 h-3" />
                             Logs
                           </Button>
