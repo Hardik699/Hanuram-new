@@ -495,11 +495,69 @@ export default function RecipePage() {
         </CardContent>
       </Card>
 
+      {/* Recipe Raw Materials */}
+      {recipes.map((recipe) => (
+        recipe.rawMaterials && recipe.rawMaterials.length > 0 && (
+          <Card key={`${recipe._id}-rm`}>
+            <CardHeader>
+              <CardTitle className="text-base">
+                Raw Materials - {recipe.name}
+              </CardTitle>
+              <CardDescription>
+                {recipe.rawMaterials.length} material(s) in this recipe
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Material Code</TableHead>
+                      <TableHead>Material Name</TableHead>
+                      <TableHead>Quantity</TableHead>
+                      <TableHead>Unit Price</TableHead>
+                      <TableHead>Total Cost</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recipe.rawMaterials.map((rm) => (
+                      <TableRow key={rm._id}>
+                        <TableCell className="font-mono font-semibold text-primary">
+                          {rm.code}
+                        </TableCell>
+                        <TableCell className="font-medium">{rm.name}</TableCell>
+                        <TableCell>{rm.quantity} {rm.unit}</TableCell>
+                        <TableCell>₹{rm.lastAddedPrice.toFixed(2)}</TableCell>
+                        <TableCell className="font-semibold">
+                          ₹{(rm.quantity * rm.lastAddedPrice).toFixed(2)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleRemoveRawMaterial(recipe._id || "", rm._id || "")}
+                            className="gap-2 text-destructive hover:text-destructive"
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        )
+      ))}
+
       {/* Coming Soon Section */}
       <Card className="border-warning/30 bg-warning/5">
         <CardHeader>
           <CardTitle className="text-warning flex items-center gap-2">
-            ⚠️ Feature Coming Soon
+            ⚠️ Future Features
           </CardTitle>
         </CardHeader>
         <CardContent className="text-sm text-muted-foreground space-y-2">
@@ -507,7 +565,7 @@ export default function RecipePage() {
             The following features will be available soon:
           </p>
           <ul className="list-disc list-inside space-y-1">
-            <li>Add raw materials to recipes</li>
+            <li>✅ Add raw materials to recipes</li>
             <li>Configure vendor pricing for recipe RMs</li>
             <li>Auto-calculate recipe costs</li>
             <li>View recipe history and compare versions</li>
