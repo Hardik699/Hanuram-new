@@ -139,9 +139,15 @@ async function main() {
     console.log("🚀 Starting server...");
     console.log("🔌 Connecting to MongoDB...");
 
-    // Connect to MongoDB before creating the server
-    await connectDB();
-    dbConnected = true;
+    // Try to connect to MongoDB, but don't block startup if it fails
+    try {
+      await connectDB();
+      dbConnected = true;
+      console.log("✅ MongoDB connected");
+    } catch (error) {
+      console.error("⚠️ MongoDB connection failed, app will connect on first request:", error);
+      dbConnected = false;
+    }
 
     const server = createServer();
     const PORT = parseInt(process.env.PORT || "8080");
