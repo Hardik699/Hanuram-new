@@ -334,8 +334,8 @@ export default function RMManagementPage() {
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((c) => (
-                      <SelectItem key={c._id} value={c._id || ""}>
+                    {categories.filter(c => c._id).map((c) => (
+                      <SelectItem key={c._id} value={c._id!}>
                         {c.name}
                       </SelectItem>
                     ))}
