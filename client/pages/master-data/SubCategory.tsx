@@ -204,8 +204,8 @@ export default function SubCategoryPage() {
                     <SelectValue placeholder="Select a category" />
                   </SelectTrigger>
                   <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category._id} value={category._id || ""}>
+                    {categories.filter(c => c._id).map((category) => (
+                      <SelectItem key={category._id} value={category._id!}>
                         {category.name}
                       </SelectItem>
                     ))}
